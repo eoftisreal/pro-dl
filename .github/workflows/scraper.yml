@@ -1,0 +1,40 @@
+name: Universal Scraper
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Target URL to scan'
+        required: true
+      headless:
+        description: 'Run headless?'
+        required: false
+        default: 'true'
+        type: boolean
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Scraper
+        run: |
+          # If headless input is true (default), we don't pass --no-headless
+          if [ "${{ github.event.inputs.headless }}" == "true" ]; then
+            python -m src.main "${{ github.event.inputs.url }}" --headless
+          else
+            # Note: Non-headless on GH actions relies on Xvfb usually,
+            # but for this script we mostly want headless in CI.
+            python -m src.main "${{ github.event.inputs.url }}" --no-headless
+          fi

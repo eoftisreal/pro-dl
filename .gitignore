@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+*.log
+mock_site/
